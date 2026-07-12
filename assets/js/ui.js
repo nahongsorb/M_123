@@ -17,10 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPWA();
   
   // Set up API Link display
-  const savedUrl = localStorage.getItem('LMS_API_URL');
-  if (savedUrl) {
-    document.getElementById('setup-api-url').value = savedUrl;
-  }
+  document.getElementById('setup-api-url').value = ApiClient.getApiUrl();
 
   // Bind theme toggle
   initTheme();

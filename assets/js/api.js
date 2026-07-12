@@ -8,10 +8,9 @@ class ApiClient {
    */
   static getApiUrl() {
     const url = localStorage.getItem('LMS_API_URL');
-    if (!url) {
-      console.warn('Apps Script Web App URL is not configured. Please configure it in Settings.');
-    }
-    return url || '';
+    // คุณสามารถใส่ URL เว็บแอป (Deployment URL) ของ Google Apps Script ของคุณที่นี่เป็นค่าเริ่มต้น
+    const defaultUrl = 'https://script.google.com/macros/s/AKfycbx_WU5Ywd4NXq8p7G1YBwrX0z9u8SnLngCwPigtE117L8mjp5XfDQMCOAOc43eF_EmNew/exec'; // วาง URL จริงของคุณที่นี่
+    return url || defaultUrl || '';
   }
 
   /**
