@@ -1,0 +1,22 @@
+{
+  "name": "Math Mini LMS - Mathematics Online Exam",
+  "short_name": "Math LMS",
+  "description": "Progressive Web Application for Mathematics Online Exams",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#0071e3",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://img.icons8.com/color/192/000000/calculator.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://img.icons8.com/color/512/000000/calculator.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

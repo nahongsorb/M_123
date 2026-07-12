@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini LMS - Mathematics Online Exam</title>
+  
+  <!-- SEO & PWA Meta -->
+  <meta name="description" content="ระบบสอบออนไลน์วิชาคณิตศาสตร์ สำหรับนักเรียน ม.2">
+  <meta name="theme-color" content="#0071e3">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="https://img.icons8.com/color/192/000000/calculator.png">
+
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  
+  <!-- KaTeX Math Styling CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  
+  <!-- CDN Scripts loaded sequentially -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+
+  <!-- Top Apple Navigation Bar -->
+  <header class="app-header">
+    <div class="logo">
+      <i data-lucide="calculator" style="color: var(--accent-color);"></i>
+      <span>Math LMS</span>
+    </div>
+    <nav class="nav-links" id="app-nav">
+      <!-- Generated dynamically based on Role -->
+    </nav>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <button id="theme-toggle-btn" class="btn btn-secondary" style="padding: 8px 12px;" title="สลับโหมด มืด/สว่าง">
+        <i data-lucide="moon"></i>
+      </button>
+      <button id="pwa-install-btn" class="btn btn-primary" style="padding: 8px 12px; display: none;">
+        <i data-lucide="download"></i> ติดตั้ง App
+      </button>
+      <button id="logout-btn" class="btn btn-secondary" style="padding: 8px 12px; display: none;">
+        <i data-lucide="log-out"></i> ออกระบบ
+      </button>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="main-content" id="main-view">
+    
+    <!-- 1. LOGIN VIEW -->
+    <section id="view-login" class="fade-in" style="display: none; max-width: 450px; margin: 40px auto;">
+      <div class="card">
+        <h2 style="margin-bottom: 24px; text-align: center;">เข้าสู่ระบบ</h2>
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label">อีเมล</label>
+            <input type="email" id="login-email" class="form-control" placeholder="name@school.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">รหัสผ่าน</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">เข้าสู่ระบบ</button>
+        </form>
+        <p style="margin-top: 20px; text-align: center; font-size: 14px; color: var(--text-secondary);">
+          ยังไม่มีบัญชี? <a href="#register">สมัครสมาชิกที่นี่</a>
+        </p>
+      </div>
+      <!-- Setup Web App Link Helper -->
+      <div class="card" style="margin-top: 20px; padding: 16px;">
+        <h4 style="margin-bottom: 8px;">ตั้งค่า Web App API URL</h4>
+        <input type="text" id="setup-api-url" class="form-control" placeholder="วาง Deployment URL ที่ได้จาก GAS ที่นี่" style="font-size: 12px;">
+        <button id="save-api-url-btn" class="btn btn-secondary" style="width: 100%; margin-top: 8px; padding: 8px 16px;">บันทึกการตั้งค่า</button>
+      </div>
+    </section>
+
+    <!-- 2. REGISTER VIEW -->
+    <section id="view-register" class="fade-in" style="display: none; max-width: 480px; margin: 40px auto;">
+      <div class="card">
+        <h2 style="margin-bottom: 24px; text-align: center;">สมัครสมาชิกเข้าสอบ</h2>
+        <form id="register-form">
+          <div class="form-group">
+            <label class="form-label">ชื่อ - นามสกุล</label>
+            <input type="text" id="reg-name" class="form-control" placeholder="สมชาย ใจดี" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">รหัสนักเรียน</label>
+            <input type="text" id="reg-student-id" class="form-control" placeholder="67020031" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">อีเมล</label>
+            <input type="email" id="reg-email" class="form-control" placeholder="name@school.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">รหัสผ่าน</label>
+            <input type="password" id="reg-password" class="form-control" placeholder="อย่างน้อย 6 ตัวอักษร" minlength="6" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">ยืนยันการสมัคร</button>
+        </form>
+        <p style="margin-top: 20px; text-align: center; font-size: 14px; color: var(--text-secondary);">
+          มีบัญชีอยู่แล้ว? <a href="#login">เข้าสู่ระบบ</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. STUDENT DASHBOARD VIEW -->
+    <section id="view-student-dashboard" class="fade-in" style="display: none;">
+      <div class="flex-between" style="margin-bottom: 32px;">
+        <div>
+          <h1 id="student-welcome-title">สวัสดี, นักเรียน</h1>
+          <p style="color: var(--text-secondary);">ยินดีต้อนรับสู่ระบบประเมินผลออนไลน์วิชาคณิตศาสตร์</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="book-open" style="color: var(--accent-color);"></i>
+            การสอบที่เปิดให้เข้าทำ
+          </h3>
+          <div id="available-exams-list">
+            <!-- Loaded dynamically -->
+            <p style="color: var(--text-secondary);">กำลังโหลดการสอบ...</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="award" style="color: var(--accent-success);"></i>
+            ประวัติการทดสอบของคุณ
+          </h3>
+          <div id="completed-exams-list">
+            <!-- Loaded dynamically -->
+            <p style="color: var(--text-secondary);">ไม่มีประวัติการสอบ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EXAM INTERFACE VIEW -->
+    <section id="view-exam" class="fade-in" style="display: none;">
+      <div class="card" style="border-radius: var(--radius-md); padding: 20px; margin-bottom: 24px; position: sticky; top: 80px; z-index: 100; background: var(--glass-bg); backdrop-filter: blur(10px);">
+        <div class="flex-between">
+          <h2 id="exam-title-display">กำลังทำข้อสอบ</h2>
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <span id="autosave-status" style="font-size: 13px; color: var(--text-secondary);">
+              <i data-lucide="cloud-check" style="width: 16px; height: 16px; display: inline; vertical-align: middle;"></i> บันทึกอัตโนมัติแล้ว
+            </span>
+            <button id="exam-submit-btn" class="btn btn-primary">ส่งกระดาษคำตอบ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="exam-questions-container">
+        <!-- Loaded dynamically -->
+      </div>
+    </section>
+
+    <!-- 5. EXAM REVIEW VIEW -->
+    <section id="view-review" class="fade-in" style="display: none;">
+      <div class="card" style="text-align: center; max-width: 600px; margin: 0 auto 24px auto;">
+        <h2 style="margin-bottom: 12px;">ผลการทดสอบของคุณ</h2>
+        <div style="font-size: 48px; font-weight: 700; color: var(--accent-color); margin-bottom: 12px;" id="review-score-display">
+          0 / 0
+        </div>
+        <p id="review-percent-display" style="font-weight: 600; color: var(--text-secondary); margin-bottom: 20px;">คิดเป็น 0%</p>
+        <button onclick="window.location.hash='#student-dashboard'" class="btn btn-secondary">กลับไปยังหน้าแรก</button>
+      </div>
+
+      <div id="review-questions-container">
+        <!-- Loaded dynamically -->
+      </div>
+    </section>
+
+    <!-- 6. ADMIN PANEL VIEW -->
+    <section id="view-admin" class="fade-in" style="display: none;">
+      <h1 style="margin-bottom: 24px;">ระบบจัดการ Exam & Mini LMS (แอดมิน)</h1>
+
+      <!-- Dashboard Statistics Grid -->
+      <div class="grid" style="margin-bottom: 32px;" id="admin-stats-grid">
+        <div class="card" style="padding: 20px; text-align: center;">
+          <h4 style="color: var(--text-secondary);">จำนวนนักเรียน</h4>
+          <h2 id="stat-students" style="font-size: 32px; margin-top: 8px; color: var(--accent-color);">0</h2>
+        </div>
+        <div class="card" style="padding: 20px; text-align: center;">
+          <h4 style="color: var(--text-secondary);">แบบทดสอบทั้งหมด</h4>
+          <h2 id="stat-exams" style="font-size: 32px; margin-top: 8px; color: var(--accent-success);">0</h2>
+        </div>
+        <div class="card" style="padding: 20px; text-align: center;">
+          <h4 style="color: var(--text-secondary);">การเข้าสอบรวม</h4>
+          <h2 id="stat-attempts" style="font-size: 32px; margin-top: 8px; color: var(--accent-warning);">0</h2>
+        </div>
+        <div class="card" style="padding: 20px; text-align: center;">
+          <h4 style="color: var(--text-secondary);">คะแนนเฉลี่ยการสอบ</h4>
+          <h2 id="stat-avg-score" style="font-size: 32px; margin-top: 8px; color: var(--accent-danger);">0%</h2>
+        </div>
+      </div>
+
+      <div class="grid">
+        
+        <!-- Left: Upload & Management -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          
+          <!-- Bulk DOCX Import Engine -->
+          <div class="card">
+            <h3 style="margin-bottom: 16px;"><i data-lucide="file-up" style="display: inline-block; vertical-align: middle;"></i> นำเข้าข้อสอบจากไฟล์ DOCX</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">อัปโหลดไฟล์ DOCX จากเครื่อง ระบบจะวิเคราะห์คำถาม เฉลย และสูตรคณิตศาสตร์เพื่อบันทึกโดยอัตโนมัติ</p>
+            <div class="form-group">
+              <label class="form-label">เลือกหนึ่งหรือหลายไฟล์ (.docx)</label>
+              <input type="file" id="admin-import-file-input" class="form-control" accept=".docx" multiple>
+            </div>
+            <button id="admin-import-docx-btn" class="btn btn-primary" style="width: 100%;">เริ่มกระบวนการนำเข้าแบบกลุ่ม</button>
+            <div id="import-progress-status" style="margin-top: 12px; font-size: 13px; color: var(--text-secondary);"></div>
+          </div>
+
+          <!-- Pending Students Approval -->
+          <div class="card">
+            <h3 style="margin-bottom: 16px;"><i data-lucide="users" style="display: inline-block; vertical-align: middle;"></i> นักเรียนรอการอนุมัติ</h3>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ชื่อ</th>
+                    <th>รหัส</th>
+                    <th>การทำงาน</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-pending-students-table">
+                  <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-secondary);">ไม่มีรายการรออนุมัติ</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Settings, Backup & Analytics -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          
+          <!-- BI Dashboards & Data Analytics -->
+          <div class="card">
+            <h3 style="margin-bottom: 16px;"><i data-lucide="bar-chart-2" style="display: inline-block; vertical-align: middle;"></i> สถิติความก้าวหน้าการเรียน</h3>
+            <div style="position: relative; height: 220px; width: 100%;">
+              <canvas id="admin-performance-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Backup & Restore -->
+          <div class="card">
+            <h3 style="margin-bottom: 16px;"><i data-lucide="database" style="display: inline-block; vertical-align: middle;"></i> สำรองข้อมูล & กู้คืนคลังข้อสอบ</h3>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <button id="admin-backup-btn" class="btn btn-secondary"><i data-lucide="download-cloud"></i> ส่งออก JSON</button>
+              <button id="admin-restore-trigger-btn" class="btn btn-secondary"><i data-lucide="upload-cloud"></i> นำเข้าไฟล์กู้คืน</button>
+              <input type="file" id="admin-restore-file-input" style="display: none;" accept=".json">
+            </div>
+            <div style="margin-top: 12px; font-size: 12px; color: var(--text-secondary);">
+              *ข้อมูลการสำรองข้อมูลครอบคลุมการตั้งค่า บัญชีผู้ใช้ ข้อสอบ และผลคะแนนย้อนหลังทั้งหมด
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="app-footer">
+    <p>© 2026 Math Online Mini LMS. Powered by Google Apps Script & GitHub Pages.</p>
+  </footer>
+
+  <!-- App Scripts loaded sequentially -->
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/auth.js"></script>
+  <script src="./assets/js/parser.js"></script>
+  <script src="./assets/js/pwa.js"></script>
+  <script src="./assets/js/ui.js"></script>
+
+</body>
+</html>
