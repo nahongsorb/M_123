@@ -206,15 +206,15 @@
         <!-- Left: Upload & Management -->
         <div style="display: flex; flex-direction: column; gap: 24px;">
           
-          <!-- Bulk DOCX Import Engine -->
+          <!-- Bulk DOCX / JSON Import Engine -->
           <div class="card">
-            <h3 style="margin-bottom: 16px;"><i data-lucide="file-up" style="display: inline-block; vertical-align: middle;"></i> นำเข้าข้อสอบจากไฟล์ DOCX</h3>
-            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">อัปโหลดไฟล์ DOCX จากเครื่อง ระบบจะวิเคราะห์คำถาม เฉลย และสูตรคณิตศาสตร์เพื่อบันทึกโดยอัตโนมัติ</p>
+            <h3 style="margin-bottom: 16px;"><i data-lucide="file-up" style="display: inline-block; vertical-align: middle;"></i> นำเข้าข้อสอบ (DOCX / JSON)</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">อัปโหลดไฟล์ข้อสอบแบบ DOCX หรือไฟล์ JSON ข้อสอบเดี่ยวที่ผ่านการแปลงสูตรเรียบร้อยแล้ว เพื่อบันทึกลงคลังข้อสอบโดยไม่กระทบต่อผลคะแนนของนักเรียน</p>
             <div class="form-group">
-              <label class="form-label">เลือกหนึ่งหรือหลายไฟล์ (.docx)</label>
-              <input type="file" id="admin-import-file-input" class="form-control" accept=".docx" multiple>
+              <label class="form-label">เลือกหนึ่งหรือหลายไฟล์ (.docx, .json)</label>
+              <input type="file" id="admin-import-file-input" class="form-control" accept=".docx,.json" multiple>
             </div>
-            <button id="admin-import-docx-btn" class="btn btn-primary" style="width: 100%;">เริ่มกระบวนการนำเข้าแบบกลุ่ม</button>
+            <button id="admin-import-docx-btn" class="btn btn-primary" style="width: 100%;">เริ่มกระบวนการนำเข้าข้อสอบ</button>
             <div id="import-progress-status" style="margin-top: 12px; font-size: 13px; color: var(--text-secondary);"></div>
           </div>
 

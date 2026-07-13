@@ -509,22 +509,28 @@ function setupAdminEventListeners() {
   importBtn.addEventListener('click', async () => {
     const files = fileInput.files;
     if (files.length === 0) {
-      alert('กรุณาเลือกไฟล์ข้อสอบ .docx ก่อนดำเนินการ');
+      alert('กรุณาเลือกไฟล์ข้อสอบ .docx หรือ .json ก่อนดำเนินการ');
       return;
     }
 
     importBtn.disabled = true;
-    progressStatus.innerHTML = '<p>กำลังดึงข้อมูลและแยกคำศัพท์ทางคณิตศาสตร์จากไฟล์...</p>';
+    progressStatus.innerHTML = '<p>กำลังประมวลผลไฟล์และนำเข้าข้อสอบ...</p>';
 
     try {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         progressStatus.innerHTML += `<p>กำลังวิเคราะห์ไฟล์ที่ ${i + 1}/${files.length}: ${file.name}...</p>`;
         
-        const arrayBuffer = await file.arrayBuffer();
-        const parsedData = await DocxParser.parseDocx(arrayBuffer, file.name);
-        
-        progressStatus.innerHTML += `<p style="color: var(--accent-success);">วิเคราะห์เสร็จสิ้น พบ ${parsedData.questions.length} ข้อสอบ. กำลังอัปโหลดข้อสอบไปยังคลัง...</p>`;
+        let parsedData;
+        if (file.name.toLowerCase().endsWith('.json')) {
+          const text = await file.text();
+          parsedData = JSON.parse(text);
+          progressStatus.innerHTML += `<p style="color: var(--accent-success);">อ่านไฟล์ JSON สำเร็จ พบข้อสอบ "${parsedData.examName}" จำนวน ${parsedData.questions.length} ข้อ. กำลังอัปโหลด...</p>`;
+        } else {
+          const arrayBuffer = await file.arrayBuffer();
+          parsedData = await DocxParser.parseDocx(arrayBuffer, file.name);
+          progressStatus.innerHTML += `<p style="color: var(--accent-success);">วิเคราะห์ DOCX สำเร็จ พบ ${parsedData.questions.length} ข้อ. กำลังอัปโหลด...</p>`;
+        }
         
         await ApiClient.request('importExam', 'POST', parsedData);
         progressStatus.innerHTML += `<p style="color: var(--accent-success); font-weight: 600;">✓ นำเข้าข้อสอบ "${parsedData.examName}" สำเร็จ!</p>`;
